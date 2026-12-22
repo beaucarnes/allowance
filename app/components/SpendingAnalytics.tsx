@@ -77,40 +77,37 @@ export default function SpendingAnalytics({ kidId, kidName }: SpendingAnalyticsP
   }
 
   return (
-    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-        <div>
-          <h3 className="text-xl font-bold text-gray-900">📊 30-Day Financial Snapshot</h3>
-          <p className="text-sm text-gray-600">
-            Recent credits, debits, and savings rate for {kidName}
-          </p>
-        </div>
+    <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+      <div className="px-5 py-3 border-b border-gray-200 flex items-center justify-between">
+        <h3 className="text-sm font-semibold text-gray-900">30-Day Summary</h3>
         {txs.length > 0 && (
           <button
             onClick={handleExportCsv}
-            className="bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-2 px-4 rounded-xl text-xs transition-colors self-start sm:self-auto"
+            className="text-xs font-medium text-gray-600 hover:text-gray-900"
           >
-            ⬇ Export Ledger CSV ({txs.length})
+            Export CSV ({txs.length})
           </button>
         )}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200">
-          <p className="text-xs font-semibold uppercase text-emerald-700">Earned (Last 30d)</p>
-          <p className="text-2xl font-extrabold text-emerald-900 mt-1">
+      <div className="grid grid-cols-3 divide-x divide-gray-100">
+        <div className="p-4">
+          <div className="text-xs text-gray-500">Deposited</div>
+          <div className="text-base font-semibold text-emerald-700 mt-0.5 tabular-nums">
             +${recentEarned.toFixed(2)}
-          </p>
+          </div>
         </div>
-        <div className="p-4 rounded-xl bg-rose-50/70 border border-rose-200">
-          <p className="text-xs font-semibold uppercase text-rose-700">Spent (Last 30d)</p>
-          <p className="text-2xl font-extrabold text-rose-900 mt-1">
+        <div className="p-4">
+          <div className="text-xs text-gray-500">Spent</div>
+          <div className="text-base font-semibold text-red-700 mt-0.5 tabular-nums">
             -${recentSpent.toFixed(2)}
-          </p>
+          </div>
         </div>
-        <div className="p-4 rounded-xl bg-blue-50/70 border border-blue-200">
-          <p className="text-xs font-semibold uppercase text-blue-700">30-Day Savings Rate</p>
-          <p className="text-2xl font-extrabold text-blue-900 mt-1">{savingsRate}%</p>
+        <div className="p-4">
+          <div className="text-xs text-gray-500">Saved</div>
+          <div className="text-base font-semibold text-gray-900 mt-0.5 tabular-nums">
+            {savingsRate}%
+          </div>
         </div>
       </div>
     </div>

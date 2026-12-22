@@ -149,7 +149,7 @@ export default function TransactionsList({
   }
 
   const handleDelete = async (transactionId: string, amount: number) => {
-    if (!confirm('Are you sure you want to delete this transaction?')) return
+    if (!confirm('Delete this transaction?')) return
 
     try {
       await deleteDoc(doc(db, 'kids', kidId, 'transactions', transactionId))
@@ -199,66 +199,74 @@ export default function TransactionsList({
     return true
   })
 
+  const formatShortDate = (date: Date) =>
+    date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+
   if (isLoading && transactions.length === 0) {
-    return <div className="py-6 text-center text-gray-500 text-sm">Loading transactions...</div>
+    return <div className="p-6 text-center text-gray-500 text-sm">Loading transactions...</div>
   }
 
   return (
-    <div className="space-y-4">
-      {/* Filter & Search Bar */}
-      {transactions.length > 0 && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2">
-          <div className="inline-flex p-1 bg-gray-100 rounded-xl self-start">
-            {(
-              [
-                { id: 'all', label: 'All' },
-                { id: 'credit', label: '＋ Credits' },
-                { id: 'debit', label: '− Debits' },
-              ] as const
-            ).map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setFilterType(tab.id)}
-                className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors ${
-                  filterType === tab.id
-                    ? 'bg-white text-gray-900 shadow-sm'
-                    : 'text-gray-600 hover:text-gray-900'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
+    <div>
+      {/* Header + Search + Filter */}
+      <div className="px-5 py-3.5 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <h2 className="text-sm font-semibold text-gray-900">Ledger History</h2>
+          {transactions.length > 0 && (
+            <div className="inline-flex p-0.5 bg-gray-100 rounded-md text-xs">
+              {(
+                [
+                  { id: 'all', label: 'All' },
+                  { id: 'credit', label: 'Deposits' },
+                  { id: 'debit', label: 'Spending' },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setFilterType(tab.id)}
+                  className={`px-2 py-0.5 rounded font-medium transition-colors ${
+                    filterType === tab.id
+                      ? 'bg-white text-gray-900 shadow-sm'
+                      : 'text-gray-500 hover:text-gray-800'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
 
+        {transactions.length > 0 && (
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search description..."
-            className="border border-gray-200 rounded-xl px-3.5 py-1.5 text-sm text-gray-800 focus:border-blue-500 outline-none sm:w-64"
+            placeholder="Search transactions..."
+            className="border border-gray-200 focus:border-slate-900 rounded-md px-3 py-1.5 text-xs text-gray-800 outline-none sm:w-56"
           />
-        </div>
-      )}
+        )}
+      </div>
 
-      {/* Transactions List */}
+      {/* Table */}
       <div className="overflow-x-auto">
         <table className="min-w-full text-sm">
           <thead>
-            <tr className="border-b border-gray-200 text-xs uppercase tracking-wider text-gray-400">
-              <th className="text-left py-2.5 font-semibold">Date</th>
-              <th className="text-left py-2.5 font-semibold">Description</th>
-              <th className="text-right py-2.5 font-semibold">Amount</th>
-              {showActions && <th className="text-right py-2.5 font-semibold">Actions</th>}
+            <tr className="border-b border-gray-100 bg-gray-50/70 text-xs text-gray-500">
+              <th className="text-left py-2.5 px-5 font-medium">Date</th>
+              <th className="text-left py-2.5 px-3 font-medium">Description</th>
+              <th className="text-right py-2.5 px-5 font-medium">Amount</th>
+              {showActions && <th className="text-right py-2.5 pr-5 font-medium w-24"></th>}
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
             {filteredTransactions.map((transaction) => (
-              <tr key={transaction.id} className="hover:bg-gray-50/70 transition-colors">
-                <td className="py-3 pr-3 whitespace-nowrap text-xs text-gray-500">
-                  {transaction.date.toLocaleDateString()}
+              <tr key={transaction.id} className="hover:bg-gray-50/60 transition-colors">
+                <td className="py-3 px-5 whitespace-nowrap text-gray-500 text-xs tabular-nums">
+                  {formatShortDate(transaction.date)}
                 </td>
-                <td className="py-3 pr-3 font-medium text-gray-900">
+                <td className="py-3 px-3 text-gray-900">
                   {editingId === transaction.id ? (
                     <input
                       type="text"
@@ -269,13 +277,13 @@ export default function TransactionsList({
                           description: e.target.value,
                         }))
                       }
-                      className="w-full border border-gray-300 rounded-lg px-2.5 py-1 text-sm"
+                      className="w-full border border-gray-300 rounded px-2 py-1 text-sm"
                     />
                   ) : (
                     <span>{transaction.description}</span>
                   )}
                 </td>
-                <td className="py-3 text-right whitespace-nowrap">
+                <td className="py-3 px-5 text-right whitespace-nowrap tabular-nums">
                   {editingId === transaction.id ? (
                     <input
                       type="number"
@@ -287,14 +295,12 @@ export default function TransactionsList({
                           amount: e.target.value,
                         }))
                       }
-                      className="w-28 border border-gray-300 rounded-lg px-2.5 py-1 text-right text-sm"
+                      className="w-24 border border-gray-300 rounded px-2 py-1 text-right text-sm"
                     />
                   ) : (
                     <span
-                      className={`inline-block font-extrabold px-2.5 py-0.5 rounded-lg text-xs ${
-                        transaction.amount >= 0
-                          ? 'bg-emerald-50 text-emerald-700'
-                          : 'bg-red-50 text-red-700'
+                      className={`font-medium ${
+                        transaction.amount >= 0 ? 'text-emerald-700' : 'text-red-700'
                       }`}
                     >
                       {transaction.amount >= 0
@@ -304,18 +310,18 @@ export default function TransactionsList({
                   )}
                 </td>
                 {showActions && (
-                  <td className="py-3 pl-3 text-right whitespace-nowrap space-x-2 text-xs">
+                  <td className="py-3 pr-5 text-right whitespace-nowrap space-x-2.5 text-xs">
                     {editingId === transaction.id ? (
                       <>
                         <button
                           onClick={() => handleEdit(transaction.id, transaction.amount)}
-                          className="font-bold text-emerald-600 hover:text-emerald-700"
+                          className="font-medium text-gray-900 hover:underline"
                         >
                           Save
                         </button>
                         <button
                           onClick={() => setEditingId(null)}
-                          className="font-medium text-gray-500 hover:text-gray-700"
+                          className="text-gray-500 hover:text-gray-800"
                         >
                           Cancel
                         </button>
@@ -330,13 +336,13 @@ export default function TransactionsList({
                               description: transaction.description,
                             })
                           }}
-                          className="font-semibold text-blue-600 hover:text-blue-800"
+                          className="text-gray-400 hover:text-gray-900"
                         >
                           Edit
                         </button>
                         <button
                           onClick={() => handleDelete(transaction.id, transaction.amount)}
-                          className="font-semibold text-red-500 hover:text-red-700"
+                          className="text-gray-400 hover:text-red-700"
                         >
                           Delete
                         </button>
@@ -348,7 +354,7 @@ export default function TransactionsList({
             ))}
             {filteredTransactions.length === 0 && (
               <tr>
-                <td colSpan={showActions ? 4 : 3} className="text-center py-8 text-gray-400">
+                <td colSpan={showActions ? 4 : 3} className="text-center py-8 text-gray-400 text-sm">
                   No transactions found
                 </td>
               </tr>
@@ -358,31 +364,31 @@ export default function TransactionsList({
       </div>
 
       {(currentPage > 1 || hasMore) && (
-        <div className="pt-3 border-t border-gray-100 flex items-center justify-between">
+        <div className="px-5 py-3 border-t border-gray-100 flex items-center justify-between text-xs">
           <button
             onClick={() => loadPage('prev')}
             disabled={currentPage <= 1 || isLoading}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-bold border ${
+            className={`px-2.5 py-1 rounded border ${
               currentPage <= 1
                 ? 'text-gray-300 border-gray-100 cursor-not-allowed'
                 : 'text-gray-700 border-gray-200 hover:bg-gray-50'
             }`}
           >
-            ← Previous
+            Previous
           </button>
 
-          <span className="text-xs font-semibold text-gray-500">Page {currentPage}</span>
+          <span className="text-gray-500">Page {currentPage}</span>
 
           <button
             onClick={() => loadPage('next')}
             disabled={!hasMore || isLoading}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-bold border ${
+            className={`px-2.5 py-1 rounded border ${
               !hasMore
                 ? 'text-gray-300 border-gray-100 cursor-not-allowed'
                 : 'text-gray-700 border-gray-200 hover:bg-gray-50'
             }`}
           >
-            Next →
+            Next
           </button>
         </div>
       )}

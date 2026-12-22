@@ -158,44 +158,36 @@ Available Endpoints:
    Verifies token authentication and returns your allowed child slugs.`
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8 space-y-8">
+    <div className="max-w-4xl mx-auto py-4 space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-full mb-1">
-            🤖 Family Bank Pro Feature
-          </span>
-          <h1 className="text-3xl font-extrabold text-gray-900">
-            AI Banker &amp; Grokbot API Integration
-          </h1>
-          <p className="text-sm text-gray-600 mt-1">
-            Generate your personal Bearer API Token below to connect Grokbot, ChatGPT, Claude, or
-            Apple Siri Shortcuts to your family bank.
+          <h1 className="text-2xl font-semibold text-gray-900 tracking-tight">API &amp; Bot Token</h1>
+          <p className="text-sm text-gray-500 mt-0.5">
+            Generate a personal Bearer API token to connect Grokbot, ChatGPT, Claude, or Siri
+            Shortcuts.
           </p>
         </div>
         <Link
           href="/parent"
-          className="bg-gray-800 hover:bg-gray-900 text-white font-semibold px-4 py-2 rounded-xl text-sm self-start sm:self-auto"
+          className="bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 font-medium px-3.5 py-2 rounded-md text-xs self-start sm:self-auto"
         >
-          ← Back to Parent Dashboard
+          Back to Accounts
         </Link>
       </div>
 
       {/* Self-Serve API Token Generator Card */}
-      <div className="bg-white p-6 rounded-2xl shadow-sm border-2 border-indigo-200 space-y-4">
+      <div className="bg-white p-5 rounded-lg border border-gray-200 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-xl font-extrabold text-gray-900 flex items-center gap-2">
-              <span>🔑</span>
-              <span>Your Personal Allowance Bot Token</span>
-            </h2>
-            <p className="text-sm text-gray-600 mt-0.5">
-              Each token is scoped strictly to the children you own (
+            <h2 className="text-base font-semibold text-gray-900">Personal Allowance Bot Token</h2>
+            <p className="text-xs text-gray-500 mt-0.5">
+              Scoped strictly to your children (
               {children.length > 0 ? (
                 children.map((c) => (
                   <code
                     key={c.slug}
-                    className="mx-0.5 px-1.5 py-0.5 bg-indigo-50 text-indigo-800 rounded text-xs font-bold"
+                    className="mx-0.5 px-1.5 py-0.5 bg-gray-100 text-gray-800 rounded text-xs font-medium"
                   >
                     {c.slug}
                   </code>
@@ -212,19 +204,15 @@ Available Endpoints:
               <button
                 onClick={handleGenerateToken}
                 disabled={busy || loading}
-                className="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold py-2.5 px-5 rounded-xl text-sm shadow-sm transition-colors"
+                className="bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white font-medium py-2 px-4 rounded-md text-xs transition-colors"
               >
-                {busy
-                  ? 'Working...'
-                  : hasToken
-                  ? '↻ Rotate / Generate New Token'
-                  : '🔑 Generate API Token'}
+                {busy ? 'Working...' : hasToken ? 'Rotate Token' : 'Generate Token'}
               </button>
               {hasToken && (
                 <button
                   onClick={handleRevokeToken}
                   disabled={busy}
-                  className="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold py-2.5 px-4 rounded-xl text-sm transition-colors"
+                  className="bg-white hover:bg-gray-50 text-red-700 border border-gray-200 font-medium py-2 px-3.5 rounded-md text-xs transition-colors"
                 >
                   Revoke
                 </button>
@@ -233,19 +221,19 @@ Available Endpoints:
           ) : (
             <Link
               href="/parent"
-              className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-5 rounded-xl text-sm"
+              className="bg-slate-900 hover:bg-slate-800 text-white font-medium py-2 px-4 rounded-md text-xs"
             >
-              Sign In to Generate Token →
+              Sign in to generate token
             </Link>
           )}
         </div>
 
         {/* Newly Generated Token Reveal Banner */}
         {newlyGeneratedToken && (
-          <div className="p-4 rounded-xl bg-emerald-50 border-2 border-emerald-400 space-y-2">
+          <div className="p-4 rounded-lg bg-emerald-50 border border-emerald-200 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-800">
-                🎉 Copy Your New Token Now (Shown Only Once!)
+              <span className="text-xs font-semibold text-emerald-800">
+                Copy your new token now (shown only once)
               </span>
               <button
                 onClick={() => copyText('token', newlyGeneratedToken)}

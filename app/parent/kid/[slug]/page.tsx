@@ -99,122 +99,88 @@ export default async function KidPage({ params }: { params: { slug: string } }) 
   }
 
   return (
-    <div className="space-y-6">
-      {/* Compact Header + Sibling Quick-Switcher */}
-      <div className="bg-white p-5 rounded-2xl shadow-sm border border-gray-200 flex flex-col gap-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <div className="flex items-center gap-2 text-xs text-gray-500 mb-1">
-              <Link href="/parent" className="hover:text-blue-600 font-semibold">
-                ← All Kids
-              </Link>
-              <span>/</span>
-              <span className="font-semibold text-gray-700">{kid.name}</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900">
-              {kid.name}&apos;s Bank Account
-            </h1>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <Link
-              href={`/${kid.slug}`}
-              className="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold px-3.5 py-2 rounded-xl text-xs sm:text-sm border border-indigo-200 transition-colors"
-            >
-              👁 Kid View (/{kid.slug})
-            </Link>
-            {kid.parentId === user.uid && (
-              <Link
-                href={`/parent/kid/${kid.slug}/settings`}
-                className="bg-gray-800 hover:bg-gray-900 text-white font-semibold px-3.5 py-2 rounded-xl text-xs sm:text-sm transition-colors"
-              >
-                ⚙ Settings
-              </Link>
-            )}
-          </div>
+    <div className="space-y-5">
+      {/* Style 2 Top Bar: Sibling Switcher Tabs + Actions */}
+      <div className="bg-white rounded-lg border border-gray-200 px-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-5 overflow-x-auto">
+          {siblings.length > 0 ? (
+            siblings.map((sib) => {
+              const active = sib.slug === kid.slug
+              return (
+                <Link
+                  key={sib.id}
+                  href={`/parent/kid/${sib.slug}`}
+                  className={`py-3.5 text-sm whitespace-nowrap border-b-2 transition-colors tabular-nums ${
+                    active
+                      ? 'border-slate-900 font-semibold text-gray-900'
+                      : 'border-transparent font-medium text-gray-500 hover:text-gray-800'
+                  }`}
+                >
+                  {sib.name}{' '}
+                  <span className={active ? 'text-gray-900' : 'text-gray-400'}>
+                    ${Number(sib.total || 0).toFixed(2)}
+                  </span>
+                </Link>
+              )
+            })
+          ) : (
+            <span className="py-3.5 text-sm font-semibold text-gray-900 border-b-2 border-slate-900 tabular-nums">
+              {kid.name} ${Number(kid.total || 0).toFixed(2)}
+            </span>
+          )}
         </div>
 
-        {/* Sibling Switcher + Section Jump Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-gray-100 text-xs">
-          {siblings.length > 1 ? (
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-gray-400 font-semibold mr-1">Switch Kid:</span>
-              {siblings.map((sib) => {
-                const active = sib.slug === kid.slug
-                return (
-                  <Link
-                    key={sib.id}
-                    href={`/parent/kid/${sib.slug}`}
-                    className={`px-3 py-1.5 rounded-xl font-bold transition-colors ${
-                      active
-                        ? 'bg-blue-600 text-white shadow-sm'
-                        : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
-                    }`}
-                  >
-                    {sib.name} (${Number(sib.total || 0).toFixed(2)})
-                  </Link>
-                )
-              })}
-            </div>
-          ) : (
-            <div />
+        <div className="flex items-center gap-3 pb-3 sm:pb-0 text-xs font-medium">
+          <Link
+            href={`/${kid.slug}`}
+            className="text-gray-600 hover:text-gray-900 transition-colors"
+          >
+            Kid View (/{kid.slug})
+          </Link>
+          {kid.parentId === user.uid && (
+            <Link
+              href={`/parent/kid/${kid.slug}/settings`}
+              className="text-gray-600 hover:text-gray-900 transition-colors"
+            >
+              Settings
+            </Link>
           )}
-
-          <div className="flex items-center gap-2 flex-wrap text-gray-600 font-semibold">
-            <a href="#subaccounts" className="px-2.5 py-1 rounded-lg hover:bg-gray-100">
-              🐷 Sub-Accounts
-            </a>
-            <a href="#history" className="px-2.5 py-1 rounded-lg hover:bg-gray-100">
-              📜 History
-            </a>
-            <a href="#tools" className="px-2.5 py-1 rounded-lg hover:bg-gray-100">
-              💵 Allowance &amp; Chores
-            </a>
-            <a href="#analytics" className="px-2.5 py-1 rounded-lg hover:bg-gray-100">
-              📊 Analytics
-            </a>
-          </div>
         </div>
       </div>
 
-      {/* #1 MOST USED: Quick Add Ledger Transaction right at the top! */}
+      {/* #1 Top Full-Width New Transaction Bar */}
       <AddTransaction
         kidId={kid.id}
         kidName={kid.name}
         weeklyAllowance={kid.weeklyAllowance || 0}
       />
 
-      {/* #2: Sub-Accounts, Checking Balance & Savings Goals Manager */}
-      <div id="subaccounts" className="scroll-mt-6">
-        <SubAccountsManager
-          kidId={kid.id}
-          kidName={kid.name}
-          weeklyAllowance={kid.weeklyAllowance || 0}
-        />
-      </div>
+      {/* #2 Style 2 Two-Column Grid: Ledger History Left, Sub-Accounts & Bank Tools Right */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        {/* Left Column (8 cols): Ledger History + 30-Day Snapshot */}
+        <div className="lg:col-span-8 space-y-5">
+          <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+            <TransactionsList kidId={kid.id} showActions={true} initialTransactions={[]} />
+          </div>
 
-      {/* #3: Ledger Transaction History (right below so parents immediately see recent entries) */}
-      <div
-        id="history"
-        className="scroll-mt-6 bg-white p-6 rounded-2xl shadow-sm border border-gray-200"
-      >
-        <h2 className="text-2xl font-bold text-gray-900 mb-4">📜 Ledger Transaction History</h2>
-        <TransactionsList kidId={kid.id} showActions={true} initialTransactions={[]} />
-      </div>
+          <SpendingAnalytics kidId={kid.id} kidName={kid.name} />
+        </div>
 
-      {/* #4: Parent Bank Tools: 1-Click Weekly Allowance, Parent-Paid Interest & Chores/Bounties */}
-      <div id="tools" className="scroll-mt-6">
-        <ParentBankTools
-          kidId={kid.id}
-          kidName={kid.name}
-          weeklyAllowance={kid.weeklyAllowance || 0}
-          allowanceDay={kid.allowanceDay || 'Sunday'}
-        />
-      </div>
+        {/* Right Column (4 cols): Sub-Accounts + Allowance/Interest/Chores */}
+        <div className="lg:col-span-4 space-y-5">
+          <SubAccountsManager
+            kidId={kid.id}
+            kidName={kid.name}
+            weeklyAllowance={kid.weeklyAllowance || 0}
+          />
 
-      {/* #5: 30-Day Analytics & CSV Export */}
-      <div id="analytics" className="scroll-mt-6">
-        <SpendingAnalytics kidId={kid.id} kidName={kid.name} />
+          <ParentBankTools
+            kidId={kid.id}
+            kidName={kid.name}
+            weeklyAllowance={kid.weeklyAllowance || 0}
+            allowanceDay={kid.allowanceDay || 'Sunday'}
+          />
+        </div>
       </div>
     </div>
   )

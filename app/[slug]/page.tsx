@@ -18,6 +18,8 @@ interface KidData {
   public?: boolean
   slug: string
   allowKidSubaccountTransfers?: boolean
+  weeklyAllowance?: number
+  allowanceDay?: string
 }
 
 async function verifySession() {
@@ -71,43 +73,49 @@ export default async function KidPage({ params }: { params: { slug: string } }) 
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-6 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+    <div className="space-y-5">
+      {/* Header */}
+      <div className="bg-white rounded-lg border border-gray-200 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full mb-1">
-            🌟 Personal Kid Bank Dashboard
-          </span>
-          <h1 className="text-3xl font-extrabold text-gray-900">{kid.name}&apos;s Dashboard</h1>
+          <h1 className="text-xl font-semibold text-gray-900">{kid.name}</h1>
+          <p className="text-xs text-gray-500 mt-0.5">
+            Total balance: <span className="font-semibold text-gray-900 tabular-nums">${Number(kid.total || 0).toFixed(2)}</span>
+            {kid.weeklyAllowance && kid.weeklyAllowance > 0
+              ? ` · $${Number(kid.weeklyAllowance).toFixed(2)} every ${kid.allowanceDay || 'Sunday'}`
+              : ''}
+          </p>
         </div>
+
         {hasAccess && (
           <Link
             href={`/parent/kid/${kid.slug}`}
-            className="bg-slate-800 hover:bg-slate-900 text-white font-semibold px-4 py-2 rounded-xl text-xs self-start sm:self-auto"
+            className="bg-slate-900 hover:bg-slate-800 text-white font-medium px-3.5 py-2 rounded-md text-xs self-start sm:self-auto"
           >
-            Manage in Parent Mode →
+            Manage in Parent Mode
           </Link>
         )}
       </div>
 
-      {/* Balances, Checking & Sub-Accounts / Savings Goals (strictly read-only unless authenticated with access) */}
-      <KidsSubAccountsView
-        kidId={kid.id}
-        kidName={kid.name}
-        allowTransfers={Boolean(hasAccess && kid.allowKidSubaccountTransfers !== false)}
-      />
+      {/* Style 2 Two-Column Grid: Ledger History Left, Sub-Accounts & Chores Right */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div className="lg:col-span-8 bg-white rounded-lg border border-gray-200 overflow-hidden">
+          <TransactionsList
+            kidId={kid.id}
+            showActions={false}
+            isPublic={true}
+            initialTransactions={[]}
+          />
+        </div>
 
-      {/* Chores & Bounties + Compound Interest Time Machine */}
-      <KidsBankTools kidId={kid.id} kidName={kid.name} canEdit={hasAccess} />
+        <div className="lg:col-span-4 space-y-5">
+          <KidsSubAccountsView
+            kidId={kid.id}
+            kidName={kid.name}
+            allowTransfers={Boolean(hasAccess && kid.allowKidSubaccountTransfers !== false)}
+          />
 
-      {/* Transaction History */}
-      <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
-        <h2 className="text-2xl font-bold text-gray-900 mb-4">📜 Transaction History</h2>
-        <TransactionsList
-          kidId={kid.id}
-          showActions={false}
-          isPublic={true}
-          initialTransactions={[]}
-        />
+          <KidsBankTools kidId={kid.id} kidName={kid.name} canEdit={hasAccess} />
+        </div>
       </div>
     </div>
   )

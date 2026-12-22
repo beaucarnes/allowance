@@ -36,10 +36,10 @@ export default function ParentDashboard() {
   const [quickSaving, setQuickSaving] = useState(false)
 
   useEffect(() => {
-    const unsubscribe = auth.onAuthStateChanged(async (user) => {
-      setUser(user)
-      if (user) {
-        const idToken = await user.getIdToken(true)
+    const unsubscribe = auth.onAuthStateChanged(async (u) => {
+      setUser(u)
+      if (u) {
+        const idToken = await u.getIdToken(true)
         try {
           const response = await fetch('/api/auth/session', {
             method: 'POST',
@@ -51,7 +51,7 @@ export default function ParentDashboard() {
           })
 
           if (response.ok) {
-            fetchKids(user.uid, user.email || '')
+            fetchKids(u.uid, u.email || '')
           } else {
             console.error('Failed to refresh session')
           }
@@ -72,7 +72,7 @@ export default function ParentDashboard() {
       )
 
       const kidsSnapshot = await getDocs(kidsQuery)
-      const allKids = kidsSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }))
+      const allKids = kidsSnapshot.docs.map((d) => ({ id: d.id, ...d.data() }))
       const uniqueKids = Array.from(new Map(allKids.map((kid) => [kid.id, kid])).values())
 
       setKids(uniqueKids)
@@ -184,21 +184,18 @@ export default function ParentDashboard() {
 
   if (!user) {
     return (
-      <div className="max-w-md mx-auto my-12 bg-white p-8 rounded-3xl shadow-md border border-gray-200 text-center">
-        <div className="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-3xl mx-auto mb-4">
-          🏦
+      <div className="max-w-sm mx-auto my-16 bg-white p-7 rounded-lg border border-gray-200 space-y-5">
+        <div className="space-y-1.5">
+          <h1 className="text-xl font-semibold text-gray-900">Sign in to TrackAllowance</h1>
+          <p className="text-sm text-gray-600">
+            Manage allowances, savings sub-accounts, chores, and ledger entries.
+          </p>
         </div>
-        <h1 className="text-3xl font-extrabold text-gray-900 mb-2">Parent Bank Sign In</h1>
-        <p className="text-sm text-gray-600 mb-6">
-          Sign in with Google to manage your children&apos;s allowances, sub-account savings jars,
-          chores, and parent interest.
-        </p>
         <button
           onClick={handleLogin}
-          className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-xl shadow-sm transition-colors flex items-center justify-center gap-2"
+          className="w-full bg-slate-900 hover:bg-slate-800 text-white font-medium py-2.5 px-4 rounded-lg text-sm transition-colors"
         >
-          <span>Sign in with Google</span>
-          <span>→</span>
+          Continue with Google
         </button>
       </div>
     )
@@ -209,92 +206,82 @@ export default function ParentDashboard() {
   const totalFamilyChecking = totalFamilyBalance - totalFamilySaved
 
   return (
-    <div className="space-y-8">
-      {/* Header Card */}
-      <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full mb-1">
-            🏦 Bank of Mom &amp; Dad HQ
-          </span>
-          <h1 className="text-3xl font-extrabold text-gray-900">Parent Dashboard</h1>
-          <p className="text-sm text-gray-600 mt-0.5">
-            Signed in as {user.displayName} ({user.email})
-          </p>
+          <h1 className="text-2xl font-semibold text-gray-900 tracking-tight">Accounts</h1>
+          <p className="text-sm text-gray-500 mt-0.5">{user.email}</p>
         </div>
 
-        <div className="flex flex-wrap gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/parent/contributions"
-            className="bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-2.5 px-4 rounded-xl text-sm transition-colors"
+            className="bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 font-medium py-2 px-3.5 rounded-lg text-sm transition-colors"
           >
-            📊 Parent Contributions
+            Contributions
           </Link>
           <Link
             href="/parent/ai-bot"
-            className="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-semibold py-2.5 px-4 rounded-xl text-sm transition-colors"
+            className="bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 font-medium py-2 px-3.5 rounded-lg text-sm transition-colors"
           >
-            🤖 Grokbot &amp; AI API
+            API Token
           </Link>
           <button
             onClick={() => setShowAddKidForm(true)}
-            className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-5 rounded-xl text-sm shadow-sm transition-colors"
+            className="bg-slate-900 hover:bg-slate-800 text-white font-medium py-2 px-4 rounded-lg text-sm transition-colors"
           >
-            ＋ Add New Kid
+            Add Child
           </button>
         </div>
       </div>
 
-      {/* Family Bank Summary Bar */}
+      {/* Summary Strip */}
       {kids.length > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="bg-slate-900 text-white p-5 rounded-2xl shadow-sm">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-              Total Family Bank Liability
-            </span>
-            <p className="text-3xl font-extrabold mt-1">${totalFamilyBalance.toFixed(2)}</p>
-            <p className="text-xs text-slate-300 mt-1">
-              Across {kids.length} child account{kids.length === 1 ? '' : 's'}
-            </p>
+        <div className="bg-white rounded-lg border border-gray-200 grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-gray-200">
+          <div className="p-4 sm:p-5">
+            <div className="text-xs font-medium text-gray-500">Total Balance</div>
+            <div className="text-2xl font-semibold text-gray-900 mt-1 tabular-nums">
+              ${totalFamilyBalance.toFixed(2)}
+            </div>
+            <div className="text-xs text-gray-400 mt-0.5">
+              {kids.length} {kids.length === 1 ? 'account' : 'accounts'}
+            </div>
           </div>
-          <div className="bg-emerald-50 border border-emerald-200 p-5 rounded-2xl">
-            <span className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
-              Total Available Checking
-            </span>
-            <p className="text-3xl font-extrabold text-emerald-900 mt-1">
+          <div className="p-4 sm:p-5">
+            <div className="text-xs font-medium text-gray-500">Checking (Spendable)</div>
+            <div className="text-2xl font-semibold text-gray-900 mt-1 tabular-nums">
               ${totalFamilyChecking.toFixed(2)}
-            </p>
-            <p className="text-xs text-emerald-700 mt-1">Unallocated everyday spending money</p>
+            </div>
+            <div className="text-xs text-gray-400 mt-0.5">Unallocated balance</div>
           </div>
-          <div className="bg-purple-50 border border-purple-200 p-5 rounded-2xl">
-            <span className="text-xs font-semibold uppercase tracking-wider text-purple-700">
-              Total Earmarked in Sub-Accounts
-            </span>
-            <p className="text-3xl font-extrabold text-purple-900 mt-1">
+          <div className="p-4 sm:p-5">
+            <div className="text-xs font-medium text-gray-500">Sub-Accounts</div>
+            <div className="text-2xl font-semibold text-gray-900 mt-1 tabular-nums">
               ${totalFamilySaved.toFixed(2)}
-            </p>
-            <p className="text-xs text-purple-700 mt-1">Saved in goals &amp; savings jars</p>
+            </div>
+            <div className="text-xs text-gray-400 mt-0.5">Earmarked in goals &amp; jars</div>
           </div>
         </div>
       )}
 
       {/* Kids Grid */}
       {kids.length === 0 ? (
-        <div className="text-center py-12 bg-white rounded-2xl shadow-sm border border-gray-200">
-          <div className="text-4xl mb-3">👧 👦 🐷</div>
-          <p className="text-xl font-bold text-gray-900 mb-2">No kids added yet</p>
-          <p className="text-sm text-gray-600 mb-6">
-            Create your first child&apos;s account to start tracking allowances, sub-accounts, and
-            savings goals.
+        <div className="text-center py-12 bg-white rounded-lg border border-gray-200 space-y-3">
+          <p className="text-base font-semibold text-gray-900">No child accounts yet</p>
+          <p className="text-sm text-gray-500 max-w-sm mx-auto">
+            Create an account for each child to track balances, savings sub-accounts, and
+            transactions.
           </p>
           <button
             onClick={() => setShowAddKidForm(true)}
-            className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-6 rounded-xl"
+            className="bg-slate-900 hover:bg-slate-800 text-white font-medium py-2 px-4 rounded-lg text-sm"
           >
-            ＋ Add Your First Kid
+            Add Child
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {kids.map((kid: any) => {
             const sub = subAccountStats[kid.id] || { count: 0, allocated: 0 }
             const total = Number(kid.total || 0)
@@ -305,68 +292,57 @@ export default function ParentDashboard() {
             return (
               <div
                 key={kid.id}
-                className="bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-md transition-all p-6 flex flex-col justify-between"
+                className="bg-white rounded-lg border border-gray-200 p-5 flex flex-col justify-between"
               >
                 <div>
-                  <div className="flex justify-between items-start mb-4">
+                  {/* Card Top */}
+                  <div className="flex items-start justify-between gap-2 mb-4">
                     <div>
                       <Link
                         href={`/parent/kid/${kid.slug}`}
-                        className="text-2xl font-extrabold text-gray-900 hover:text-blue-600 transition-colors"
+                        className="text-lg font-semibold text-gray-900 hover:underline"
                       >
                         {kid.name}
                       </Link>
                       <p className="text-xs text-gray-500 mt-0.5">
-                        {kid.parentId === user.uid ? 'Account Owner' : 'Shared Family Access'} · /
-                        {kid.slug}
+                        /{kid.slug} · {kid.public ? 'Public read-only' : 'Private'}
                       </p>
                     </div>
-                    <span
-                      className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
-                        kid.public
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : 'bg-gray-100 text-gray-700'
-                      }`}
-                    >
-                      {kid.public ? 'Public Link' : 'Private'}
-                    </span>
-                  </div>
-
-                  {/* Balances */}
-                  <div className="p-4 rounded-xl bg-gray-50 border border-gray-100 mb-4 space-y-2">
-                    <div className="flex justify-between items-baseline">
-                      <span className="text-xs font-semibold uppercase text-gray-500">
-                        Total Balance
-                      </span>
-                      <span className="text-2xl font-extrabold text-gray-900">
+                    <div className="text-right">
+                      <div className="text-xl font-semibold text-gray-900 tabular-nums">
                         ${total.toFixed(2)}
-                      </span>
-                    </div>
-                    <div className="flex justify-between text-xs text-gray-600 pt-2 border-t border-gray-200/70">
-                      <span>Checking: ${checking.toFixed(2)}</span>
-                      <span className="font-semibold text-purple-700">
-                        🐷 {sub.count} Sub-Account{sub.count === 1 ? '' : 's'} ($
-                        {sub.allocated.toFixed(2)})
-                      </span>
+                      </div>
                     </div>
                   </div>
 
-                  {/* Badges */}
-                  <div className="flex flex-wrap gap-1.5 mb-4">
+                  {/* Breakdown */}
+                  <div className="border-t border-gray-100 pt-3 pb-4 space-y-1.5 text-xs">
+                    <div className="flex justify-between text-gray-600">
+                      <span>Checking</span>
+                      <span className="font-medium text-gray-900 tabular-nums">
+                        ${checking.toFixed(2)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-gray-600">
+                      <span>
+                        Sub-accounts ({sub.count})
+                      </span>
+                      <span className="font-medium text-gray-900 tabular-nums">
+                        ${sub.allocated.toFixed(2)}
+                      </span>
+                    </div>
                     {kid.weeklyAllowance > 0 && (
-                      <span className="text-xs px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-medium">
-                        💵 ${Number(kid.weeklyAllowance).toFixed(2)}/{kid.allowanceDay || 'wk'}
-                      </span>
-                    )}
-                    {kid.interestRateMonthly > 0 && (
-                      <span className="text-xs px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-medium">
-                        📈 {kid.interestRateMonthly}%/mo Interest
-                      </span>
+                      <div className="flex justify-between text-gray-600">
+                        <span>Weekly allowance</span>
+                        <span className="font-medium text-gray-900 tabular-nums">
+                          ${Number(kid.weeklyAllowance).toFixed(2)} / {kid.allowanceDay || 'wk'}
+                        </span>
+                      </div>
                     )}
                     {pendingChores > 0 && (
-                      <span className="text-xs px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 font-bold">
-                        🔔 {pendingChores} Chore{pendingChores === 1 ? '' : 's'} to Approve
-                      </span>
+                      <div className="pt-1 text-amber-700 font-medium">
+                        {pendingChores} chore{pendingChores === 1 ? '' : 's'} pending approval
+                      </div>
                     )}
                   </div>
 
@@ -374,37 +350,37 @@ export default function ParentDashboard() {
                   {isQuickOpen ? (
                     <form
                       onSubmit={(e) => handleQuickTransaction(e, kid)}
-                      className="mb-4 p-3.5 rounded-xl bg-blue-50/60 border border-blue-200 space-y-2.5"
+                      className="mb-4 p-3 rounded-lg bg-gray-50 border border-gray-200 space-y-2.5"
                     >
                       <div className="flex items-center justify-between">
-                        <div className="inline-flex p-0.5 bg-white rounded-lg border border-gray-200 text-xs font-bold">
+                        <div className="inline-flex p-0.5 bg-gray-200/70 rounded-md text-xs font-medium">
                           <button
                             type="button"
                             onClick={() => setQuickType('debit')}
-                            className={`px-2.5 py-1 rounded-md ${
+                            className={`px-2.5 py-1 rounded ${
                               quickType === 'debit'
-                                ? 'bg-red-600 text-white'
-                                : 'text-gray-600 hover:text-gray-900'
+                                ? 'bg-white text-gray-900 shadow-sm'
+                                : 'text-gray-600'
                             }`}
                           >
-                            − Spend
+                            Spend
                           </button>
                           <button
                             type="button"
                             onClick={() => setQuickType('credit')}
-                            className={`px-2.5 py-1 rounded-md ${
+                            className={`px-2.5 py-1 rounded ${
                               quickType === 'credit'
-                                ? 'bg-emerald-600 text-white'
-                                : 'text-gray-600 hover:text-gray-900'
+                                ? 'bg-white text-gray-900 shadow-sm'
+                                : 'text-gray-600'
                             }`}
                           >
-                            ＋ Add $
+                            Deposit
                           </button>
                         </div>
                         <button
                           type="button"
                           onClick={() => setQuickTxKidId(null)}
-                          className="text-xs text-gray-400 hover:text-gray-600"
+                          className="text-xs text-gray-500 hover:text-gray-700"
                         >
                           Cancel
                         </button>
@@ -415,18 +391,18 @@ export default function ParentDashboard() {
                           type="number"
                           step="0.01"
                           min="0.01"
-                          placeholder="$0.00"
+                          placeholder="0.00"
                           value={quickAmount}
                           onChange={(e) => setQuickAmount(e.target.value)}
-                          className="col-span-1 border border-gray-300 rounded-lg px-2.5 py-1.5 text-sm font-bold bg-white"
+                          className="col-span-1 border border-gray-300 rounded-md px-2.5 py-1.5 text-sm bg-white tabular-nums"
                           required
                         />
                         <input
                           type="text"
-                          placeholder="What for?"
+                          placeholder="Description"
                           value={quickDesc}
                           onChange={(e) => setQuickDesc(e.target.value)}
-                          className="col-span-2 border border-gray-300 rounded-lg px-2.5 py-1.5 text-sm bg-white"
+                          className="col-span-2 border border-gray-300 rounded-md px-2.5 py-1.5 text-sm bg-white"
                           required
                         />
                       </div>
@@ -434,17 +410,13 @@ export default function ParentDashboard() {
                       <button
                         type="submit"
                         disabled={quickSaving}
-                        className={`w-full py-2 rounded-lg text-white text-xs font-extrabold ${
-                          quickType === 'credit'
-                            ? 'bg-emerald-600 hover:bg-emerald-700'
-                            : 'bg-red-600 hover:bg-red-700'
-                        }`}
+                        className="w-full py-1.5 rounded-md bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium disabled:opacity-50"
                       >
                         {quickSaving
                           ? 'Saving...'
                           : quickType === 'credit'
-                          ? '＋ Record Credit'
-                          : '− Record Spend'}
+                          ? 'Add Deposit'
+                          : 'Record Spend'}
                       </button>
                     </form>
                   ) : (
@@ -457,9 +429,9 @@ export default function ParentDashboard() {
                           setQuickAmount('')
                           setQuickDesc('')
                         }}
-                        className="py-2 px-3 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold text-xs transition-colors"
+                        className="py-1.5 px-3 rounded-md bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 font-medium text-xs transition-colors"
                       >
-                        − Quick Spend
+                        Spend
                       </button>
                       <button
                         type="button"
@@ -469,9 +441,9 @@ export default function ParentDashboard() {
                           setQuickAmount('')
                           setQuickDesc('')
                         }}
-                        className="py-2 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-xs transition-colors"
+                        className="py-1.5 px-3 rounded-md bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 font-medium text-xs transition-colors"
                       >
-                        ＋ Quick Add $
+                        Deposit
                       </button>
                     </div>
                   )}
@@ -480,15 +452,15 @@ export default function ParentDashboard() {
                 <div className="grid grid-cols-2 gap-2 pt-3 border-t border-gray-100">
                   <Link
                     href={`/parent/kid/${kid.slug}`}
-                    className="text-center py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition-colors"
+                    className="text-center py-2 px-3 rounded-md bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs transition-colors"
                   >
-                    Manage Bank →
+                    Open Ledger
                   </Link>
                   <Link
                     href={`/${kid.slug}`}
-                    className="text-center py-2.5 px-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold text-xs transition-colors"
+                    className="text-center py-2 px-3 rounded-md bg-white hover:bg-gray-50 border border-gray-200 text-gray-700 font-medium text-xs transition-colors"
                   >
-                    Kid View (/{kid.slug})
+                    Kid View
                   </Link>
                 </div>
               </div>

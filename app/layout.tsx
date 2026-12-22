@@ -1,17 +1,20 @@
+import { Inter } from 'next/font/google'
 import NavBar from './components/NavBar'
 import './globals.css'
 
+const inter = Inter({ subsets: ['latin'] })
+
 export const metadata = {
-  title: 'TrackAllowance — The Bank of Mom & Dad | Sub-Accounts, Goals, Chores & AI',
+  title: 'TrackAllowance — Simple Family Allowance Ledger',
   description:
-    "Be your kids' first bank. Track allowances, create sub-account savings jars & goals, pay parent compound interest, manage chores, and update balances by AI.",
+    'A simple online ledger for parents to track kids allowances, sub-account savings jars, chores, interest, and AI bot updates.',
   icons: {
     icon: '/favicon.ico',
   },
   openGraph: {
-    title: 'TrackAllowance — The Modern Bank of Mom & Dad',
+    title: 'TrackAllowance — Simple Family Allowance Ledger',
     description:
-      'Manage your kids allowance with Sub-Accounts, Savings Goals, Parent-Paid Compound Interest, Chores, and an AI Bot API.',
+      'Track kids allowances, savings sub-accounts, chores, parent-paid interest, and AI bot transactions.',
     url: 'https://www.trackallowance.com',
     siteName: 'TrackAllowance',
     type: 'website',
@@ -26,9 +29,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head />
-      <body className="min-h-screen bg-slate-50/70 text-gray-900 antialiased">
+      <body className={`${inter.className} min-h-screen bg-[#F9FAFB] text-gray-900 antialiased`}>
         <NavBar />
-        <main className="max-w-6xl mx-auto px-4 py-8">{children}</main>
+        <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">{children}</main>
       </body>
     </html>
   )
