@@ -34,29 +34,32 @@ export default function DeleteKid({ kidId, kidName }: DeleteKidProps) {
   }
 
   return (
-    <div className="border-t pt-6 mt-6">
-      <h2 className="text-xl font-bold mb-4 text-red-600">Delete Account</h2>
-      <p className="text-gray-600 mb-4">
-        This action cannot be undone. All data including transaction history will be permanently deleted.
-      </p>
-      
+    <div className="space-y-3">
+      <div>
+        <h2 className="text-base font-semibold text-red-700">Delete Account</h2>
+        <p className="text-xs text-gray-500 mt-0.5">
+          This action cannot be undone. All data including transaction history will be permanently
+          deleted.
+        </p>
+      </div>
+
       {showConfirmation ? (
-        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-          <p className="text-red-700 font-medium mb-4">
-            Are you sure you want to delete {kidName}&apos;s account? This action cannot be undone.
+        <div className="bg-red-50/70 border border-red-200 rounded-md p-4 space-y-3">
+          <p className="text-sm text-red-800 font-medium">
+            Are you sure you want to delete {kidName}&apos;s account? This cannot be undone.
           </p>
-          <div className="flex gap-3">
+          <div className="flex items-center gap-2">
             <button
               onClick={handleDelete}
               disabled={isDeleting}
-              className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded disabled:opacity-50"
+              className="bg-red-600 hover:bg-red-700 text-white font-medium px-3.5 py-1.5 rounded-md text-xs transition-colors disabled:opacity-50"
             >
               {isDeleting ? 'Deleting...' : 'Yes, Delete Account'}
             </button>
             <button
               onClick={() => setShowConfirmation(false)}
               disabled={isDeleting}
-              className="text-gray-600 hover:text-gray-800 px-4 py-2"
+              className="bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 font-medium px-3.5 py-1.5 rounded-md text-xs transition-colors"
             >
               Cancel
             </button>
@@ -65,11 +68,11 @@ export default function DeleteKid({ kidId, kidName }: DeleteKidProps) {
       ) : (
         <button
           onClick={handleDelete}
-          className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded"
+          className="bg-white hover:bg-red-50 text-red-700 border border-red-200 font-medium px-3.5 py-1.5 rounded-md text-xs transition-colors"
         >
           Delete Account
         </button>
       )}
     </div>
   )
-} 
+}

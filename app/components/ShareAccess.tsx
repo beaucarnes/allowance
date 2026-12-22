@@ -46,23 +46,28 @@ export default function ShareAccess({ kidId, sharedWith }: ShareAccessProps) {
   }
 
   return (
-    <div>
-      <h2 className="text-xl font-bold mb-4">Share Access</h2>
-      
-      <form onSubmit={handleShare} className="mb-6">
+    <div className="space-y-4">
+      <div>
+        <h2 className="text-base font-semibold text-gray-900">Share Access</h2>
+        <p className="text-xs text-gray-500 mt-0.5">
+          Invite another parent or guardian by Google account email to manage this ledger.
+        </p>
+      </div>
+
+      <form onSubmit={handleShare}>
         <div className="flex gap-2">
           <input
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="Enter email address"
-            className="flex-1 border rounded-md p-2"
+            placeholder="parent@example.com"
+            className="flex-1 border border-gray-300 rounded-md px-3 py-1.5 text-sm bg-white text-gray-900 focus:outline-none focus:ring-1 focus:ring-slate-900 focus:border-slate-900"
             required
           />
           <button
             type="submit"
             disabled={isSubmitting}
-            className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded disabled:opacity-50"
+            className="bg-slate-900 hover:bg-slate-800 text-white font-medium px-4 py-1.5 rounded-md text-xs transition-colors disabled:opacity-50"
           >
             {isSubmitting ? 'Sharing...' : 'Share'}
           </button>
@@ -70,15 +75,18 @@ export default function ShareAccess({ kidId, sharedWith }: ShareAccessProps) {
       </form>
 
       {sharedEmails.length > 0 ? (
-        <div>
-          <h3 className="font-semibold mb-2">Shared with:</h3>
-          <ul className="space-y-2">
+        <div className="space-y-2">
+          <h3 className="text-xs font-medium text-gray-500">Shared with</h3>
+          <ul className="divide-y divide-gray-100 border border-gray-200 rounded-md overflow-hidden">
             {sharedEmails.map((sharedEmail) => (
-              <li key={sharedEmail} className="flex justify-between items-center bg-gray-50 p-2 rounded">
-                <span>{sharedEmail}</span>
+              <li
+                key={sharedEmail}
+                className="flex justify-between items-center bg-white px-3.5 py-2.5 text-sm"
+              >
+                <span className="text-gray-800">{sharedEmail}</span>
                 <button
                   onClick={() => handleRemove(sharedEmail)}
-                  className="text-red-600 hover:text-red-700"
+                  className="text-xs font-medium text-red-600 hover:text-red-700"
                 >
                   Remove
                 </button>
@@ -87,8 +95,8 @@ export default function ShareAccess({ kidId, sharedWith }: ShareAccessProps) {
           </ul>
         </div>
       ) : (
-        <p className="text-gray-500">Not shared with anyone yet</p>
+        <p className="text-xs text-gray-500">Not shared with anyone yet.</p>
       )}
     </div>
   )
-} 
+}

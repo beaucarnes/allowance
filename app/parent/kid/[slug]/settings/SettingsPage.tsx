@@ -36,17 +36,20 @@ export default function SettingsPage({ kid }: { kid: KidData }) {
     kid.allowKidChoreCheckoff !== false
   )
   const [savingBankRules, setSavingBankRules] = useState(false)
+  const [savedBankRules, setSavedBankRules] = useState(false)
 
   const handleSaveBankRules = async (e: React.FormEvent) => {
     e.preventDefault()
     setSavingBankRules(true)
+    setSavedBankRules(false)
     try {
       await updateDoc(doc(db, 'kids', kid.id), {
         interestRateMonthly: Math.max(0, Math.min(50, parseFloat(interestRate) || 0)),
         allowKidSubaccountTransfers: allowTransfers,
         allowKidChoreCheckoff: allowChores,
       })
-      alert('Saved Bank & Kid Dashboard rules!')
+      setSavedBankRules(true)
+      setTimeout(() => setSavedBankRules(false), 2500)
     } catch (err) {
       console.error('Error saving bank rules:', err)
       alert('Failed to save settings.')
@@ -56,20 +59,32 @@ export default function SettingsPage({ kid }: { kid: KidData }) {
   }
 
   return (
-    <div>
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-3xl font-bold">Settings for {kid.name}</h1>
+    <div className="max-w-3xl mx-auto space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold text-gray-900 tracking-tight">
+            {kid.name} · Settings
+          </h1>
+          <p className="text-sm text-gray-500 mt-0.5">
+            Manage allowance schedule, interest rules, sharing, and account details.
+          </p>
+        </div>
         <Link
           href={`/parent/kid/${kid.slug}`}
-          className="text-blue-600 hover:text-blue-800 font-medium"
+          className="bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 font-medium py-2 px-3.5 rounded-md text-xs transition-colors self-start sm:self-auto"
         >
-          ← Back to {kid.name}&apos;s Dashboard
+          Back to Ledger
         </Link>
       </div>
 
-      <div className="space-y-8">
-        <section className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
-          <h2 className="text-xl font-bold mb-4">Weekly Allowance</h2>
+      <div className="space-y-5">
+        <section className="bg-white p-5 rounded-lg border border-gray-200 space-y-4">
+          <div>
+            <h2 className="text-base font-semibold text-gray-900">Weekly Allowance</h2>
+            <p className="text-xs text-gray-500 mt-0.5">
+              Set the default weekly payout amount and payday.
+            </p>
+          </div>
           <KidSettings
             kidId={kid.id}
             initialAllowance={kid.weeklyAllowance || 0}
@@ -78,17 +93,18 @@ export default function SettingsPage({ kid }: { kid: KidData }) {
           />
         </section>
 
-        <section className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
-          <h2 className="text-xl font-bold mb-2">
-            🏦 Bank of Mom &amp; Dad Rules (Interest &amp; Sub-Accounts)
-          </h2>
-          <p className="text-sm text-gray-600 mb-4">
-            Configure parent-paid monthly compound interest and what {kid.name} can do on their
-            personal dashboard (/{kid.slug}).
-          </p>
+        <section className="bg-white p-5 rounded-lg border border-gray-200 space-y-4">
+          <div>
+            <h2 className="text-base font-semibold text-gray-900">
+              Interest &amp; Kid Dashboard Rules
+            </h2>
+            <p className="text-xs text-gray-500 mt-0.5">
+              Configure parent-paid monthly compound interest and permissions on /{kid.slug}.
+            </p>
+          </div>
           <form onSubmit={handleSaveBankRules} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-xs font-medium text-gray-600 mb-1">
                 Monthly Parent Interest Rate (%)
               </label>
               <div className="flex items-center gap-2">
@@ -99,61 +115,76 @@ export default function SettingsPage({ kid }: { kid: KidData }) {
                   max="50"
                   value={interestRate}
                   onChange={(e) => setInterestRate(e.target.value)}
-                  className="border rounded-lg p-2 w-32"
+                  className="border border-gray-300 rounded-md px-3 py-1.5 text-sm w-28 bg-white text-gray-900 tabular-nums focus:outline-none focus:ring-1 focus:ring-slate-900 focus:border-slate-900"
                 />
-                <span className="text-sm text-gray-600">% per month</span>
+                <span className="text-xs text-gray-500">% per month</span>
               </div>
             </div>
 
-            <div className="space-y-2 pt-2">
-              <label className="flex items-center gap-2.5 cursor-pointer">
+            <div className="space-y-2.5 pt-1">
+              <label className="flex items-start gap-2.5 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={allowTransfers}
                   onChange={(e) => setAllowTransfers(e.target.checked)}
-                  className="w-4 h-4 text-blue-600 rounded"
+                  className="mt-0.5 w-4 h-4 accent-slate-900 rounded"
                 />
-                <span className="text-sm text-gray-800">
-                  Allow {kid.name} to create savings goals and move money between their Checking &amp;
-                  Sub-Accounts on /{kid.slug} (does not change total balance)
+                <span className="text-sm text-gray-700">
+                  Allow {kid.name} to create savings goals and move money between Checking &amp;
+                  Sub-Accounts when signed in (does not change total balance)
                 </span>
               </label>
 
-              <label className="flex items-center gap-2.5 cursor-pointer">
+              <label className="flex items-start gap-2.5 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={allowChores}
                   onChange={(e) => setAllowChores(e.target.checked)}
-                  className="w-4 h-4 text-blue-600 rounded"
+                  className="mt-0.5 w-4 h-4 accent-slate-900 rounded"
                 />
-                <span className="text-sm text-gray-800">
-                  Allow {kid.name} to mark Chores &amp; Bounties as &ldquo;Done (Pending Parent
-                  Approval)&rdquo; on /{kid.slug}
+                <span className="text-sm text-gray-700">
+                  Allow {kid.name} to mark chores as &ldquo;Done (Pending Parent Approval)&rdquo;
+                  when signed in
                 </span>
               </label>
             </div>
 
-            <button
-              type="submit"
-              disabled={savingBankRules}
-              className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg text-sm"
-            >
-              {savingBankRules ? 'Saving...' : 'Save Bank Rules'}
-            </button>
+            <div className="flex items-center gap-3">
+              <button
+                type="submit"
+                disabled={savingBankRules}
+                className="bg-slate-900 hover:bg-slate-800 text-white font-medium py-2 px-4 rounded-md text-xs transition-colors disabled:opacity-50"
+              >
+                {savingBankRules ? 'Saving...' : 'Save Bank Rules'}
+              </button>
+              {savedBankRules && (
+                <span className="text-xs font-medium text-emerald-700">Saved</span>
+              )}
+            </div>
           </form>
         </section>
 
-        <section className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
-          <h2 className="text-xl font-bold mb-4">Kid Dashboard Visibility</h2>
+        <section className="bg-white p-5 rounded-lg border border-gray-200 space-y-4">
+          <div>
+            <h2 className="text-base font-semibold text-gray-900">Kid Dashboard Visibility</h2>
+            <p className="text-xs text-gray-500 mt-0.5">
+              Public links are strictly read-only for unauthenticated visitors.
+            </p>
+          </div>
           <DashboardVisibility kidId={kid.id} isPublic={kid.public || false} />
         </section>
 
-        <section className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+        <section className="bg-white p-5 rounded-lg border border-gray-200">
           <ShareAccess kidId={kid.id} sharedWith={kid.sharedWith || []} />
         </section>
 
-        <section className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
-          <h2 className="text-xl font-bold mb-4">Account Details</h2>
+        <section className="bg-white p-5 rounded-lg border border-gray-200 space-y-4">
+          <div>
+            <h2 className="text-base font-semibold text-gray-900">Account Details</h2>
+            <p className="text-xs text-gray-500 mt-0.5">
+              Update display name or dashboard URL slug.
+            </p>
+          </div>
           <AccountDetails
             kidId={kid.id}
             initialName={kid.name}
@@ -161,7 +192,7 @@ export default function SettingsPage({ kid }: { kid: KidData }) {
           />
         </section>
 
-        <section className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+        <section className="bg-white p-5 rounded-lg border border-gray-200">
           <DeleteKid kidId={kid.id} kidName={kid.name} />
         </section>
       </div>

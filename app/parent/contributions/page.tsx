@@ -239,113 +239,155 @@ export default function Contributions() {
   }
   
   if (!user) {
-    return <div>Loading...</div>
+    return (
+      <div className="py-12 text-center text-sm text-gray-500">
+        Loading...
+      </div>
+    )
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8">
-      <div className="flex justify-between items-center mb-8">
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold">Parent Contributions</h1>
-          <p className="text-gray-600 mt-1">
-            View all debit transactions for all kids, minus any cash deposits
+          <h1 className="text-2xl font-semibold text-gray-900 tracking-tight">
+            Parent Contributions
+          </h1>
+          <p className="text-sm text-gray-500 mt-0.5">
+            Monthly debit transactions across all children, minus cash deposits.
           </p>
         </div>
         <Link
           href="/parent"
-          className="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded"
+          className="bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 font-medium py-2 px-3.5 rounded-md text-xs transition-colors self-start sm:self-auto"
         >
-          Back to Dashboard
+          Back to Accounts
         </Link>
       </div>
-      
-      {/* Month selector */}
-      <div className="bg-white p-6 rounded-lg shadow-md mb-6">
-        <div className="flex flex-wrap gap-4 items-center">
+
+      {/* Period Selector */}
+      <div className="bg-white p-4 sm:p-5 rounded-lg border border-gray-200">
+        <div className="flex flex-wrap gap-4 items-end">
           <div>
-            <label htmlFor="month" className="block text-sm font-medium text-gray-700 mb-1">Month</label>
-            <select 
+            <label
+              htmlFor="month"
+              className="block text-xs font-medium text-gray-600 mb-1"
+            >
+              Month
+            </label>
+            <select
               id="month"
               value={selectedMonth}
               onChange={handleMonthChange}
-              className="border rounded-md p-2"
+              className="border border-gray-300 rounded-md px-3 py-1.5 text-sm bg-white text-gray-900 focus:outline-none focus:ring-1 focus:ring-slate-900 focus:border-slate-900"
             >
               {monthNames.map((month, index) => (
-                <option key={index} value={index}>{month}</option>
+                <option key={index} value={index}>
+                  {month}
+                </option>
               ))}
             </select>
           </div>
-          
+
           <div>
-            <label htmlFor="year" className="block text-sm font-medium text-gray-700 mb-1">Year</label>
-            <select 
+            <label
+              htmlFor="year"
+              className="block text-xs font-medium text-gray-600 mb-1"
+            >
+              Year
+            </label>
+            <select
               id="year"
               value={selectedYear}
               onChange={handleYearChange}
-              className="border rounded-md p-2"
+              className="border border-gray-300 rounded-md px-3 py-1.5 text-sm bg-white text-gray-900 tabular-nums focus:outline-none focus:ring-1 focus:ring-slate-900 focus:border-slate-900"
             >
               {Array.from({ length: 5 }, (_, i) => {
                 const year = new Date().getFullYear() - i
-                return <option key={year} value={year}>{year}</option>
+                return (
+                  <option key={year} value={year}>
+                    {year}
+                  </option>
+                )
               })}
             </select>
           </div>
         </div>
       </div>
-      
-      {/* Parent totals */}
-      <div className="bg-white p-6 rounded-lg shadow-md mb-6">
-        <h2 className="text-2xl font-bold mb-4">Parent Totals for {monthNames[selectedMonth]} {selectedYear}</h2>
-        
+
+      {/* Parent Totals */}
+      <div className="bg-white p-5 rounded-lg border border-gray-200 space-y-4">
+        <div>
+          <h2 className="text-base font-semibold text-gray-900">
+            Parent Totals · {monthNames[selectedMonth]} {selectedYear}
+          </h2>
+          <p className="text-xs text-gray-500 mt-0.5">
+            Net amount paid out per parent after subtracting cash deposits.
+          </p>
+        </div>
+
         {parentTotals.length > 0 ? (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {parentTotals.map(parent => (
-              <div key={parent.parentName} className="bg-gray-50 p-4 rounded-lg">
-                <p className="font-medium">{parent.parentName}</p>
-                <p className="text-lg font-bold text-green-600">${parent.total.toFixed(2)}</p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {parentTotals.map((parent) => (
+              <div
+                key={parent.parentName}
+                className="p-4 rounded-lg border border-gray-200 bg-gray-50/60"
+              >
+                <p className="text-xs font-medium text-gray-500">{parent.parentName}</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1 tabular-nums">
+                  ${parent.total.toFixed(2)}
+                </p>
               </div>
             ))}
           </div>
         ) : (
-          <p className="text-gray-600">No contributions found for this month</p>
+          <p className="text-sm text-gray-500">No contributions found for this month.</p>
         )}
       </div>
-      
-      {/* Contributions table */}
-      <div className="bg-white p-6 rounded-lg shadow-md">
-        <h2 className="text-2xl font-bold mb-4">Contributions Detail</h2>
-        
+
+      {/* Contributions Table */}
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+        <div className="px-5 py-4 border-b border-gray-200 flex items-center justify-between">
+          <h2 className="text-base font-semibold text-gray-900">Contributions Detail</h2>
+          <span className="text-xs text-gray-500 tabular-nums">
+            {contributions.length} {contributions.length === 1 ? 'entry' : 'entries'}
+          </span>
+        </div>
+
         {loading ? (
-          <div className="text-center py-8">Loading contributions...</div>
+          <div className="text-center py-10 text-sm text-gray-500">
+            Loading contributions...
+          </div>
         ) : contributions.length > 0 ? (
           <div className="overflow-x-auto">
-            <table className="w-full table-auto">
+            <table className="w-full text-sm">
               <thead>
-                <tr className="bg-gray-100">
-                  <th className="px-4 py-2 text-left">Date</th>
-                  <th className="px-4 py-2 text-left">Description</th>
-                  <th className="px-4 py-2 text-left">Amount</th>
-                  <th className="px-4 py-2 text-left">Kid</th>
-                  <th className="px-4 py-2 text-left">Parent</th>
+                <tr className="border-b border-gray-200 bg-gray-50/70 text-xs font-medium text-gray-500">
+                  <th className="px-5 py-2.5 text-left">Date</th>
+                  <th className="px-5 py-2.5 text-left">Description</th>
+                  <th className="px-5 py-2.5 text-left">Child</th>
+                  <th className="px-5 py-2.5 text-left">Parent</th>
+                  <th className="px-5 py-2.5 text-right">Amount</th>
                 </tr>
               </thead>
-              <tbody>
-                {contributions.map(contribution => (
-                  <tr key={contribution.id} className="border-t">
-                    <td className="px-4 py-2">
+              <tbody className="divide-y divide-gray-100">
+                {contributions.map((contribution) => (
+                  <tr key={contribution.id} className="hover:bg-gray-50/60 transition-colors">
+                    <td className="px-5 py-3 text-gray-500 whitespace-nowrap tabular-nums">
                       {contribution.date.toLocaleDateString()}
                     </td>
-                    <td className="px-4 py-2">
+                    <td className="px-5 py-3 text-gray-900 font-medium">
                       {contribution.description}
                     </td>
-                    <td className="px-4 py-2 font-medium">
-                      ${contribution.amount.toFixed(2)}
-                    </td>
-                    <td className="px-4 py-2">
+                    <td className="px-5 py-3 text-gray-600 whitespace-nowrap">
                       {contribution.kidName}
                     </td>
-                    <td className="px-4 py-2">
+                    <td className="px-5 py-3 text-gray-600 whitespace-nowrap">
                       {contribution.parentName}
+                    </td>
+                    <td className="px-5 py-3 text-right font-medium text-gray-900 whitespace-nowrap tabular-nums">
+                      ${contribution.amount.toFixed(2)}
                     </td>
                   </tr>
                 ))}
@@ -353,11 +395,13 @@ export default function Contributions() {
             </table>
           </div>
         ) : (
-          <div className="text-center py-8">
-            <p className="text-gray-600">No contributions found for {monthNames[selectedMonth]} {selectedYear}</p>
+          <div className="text-center py-10">
+            <p className="text-sm text-gray-500">
+              No contributions found for {monthNames[selectedMonth]} {selectedYear}.
+            </p>
           </div>
         )}
       </div>
     </div>
   )
-}  
+}

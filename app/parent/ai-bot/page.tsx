@@ -254,16 +254,16 @@ Available Endpoints:
 
         {/* Existing Token Status */}
         {user && !loading && hasToken && !newlyGeneratedToken && (
-          <div className="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-xl bg-gray-50 border border-gray-200 text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-md bg-gray-50 border border-gray-200 text-xs">
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-              <span className="text-gray-700">Active Token:</span>
-              <code className="font-mono font-bold text-gray-900 bg-white px-2 py-0.5 rounded border">
+              <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span className="text-gray-600">Active Token:</span>
+              <code className="font-mono font-semibold text-gray-900 bg-white px-2 py-0.5 rounded border border-gray-200">
                 {tokenPrefix}
               </code>
             </div>
             {createdAt && (
-              <span className="text-xs text-gray-500">
+              <span className="text-gray-500 tabular-nums">
                 Created {new Date(createdAt).toLocaleDateString()}
               </span>
             )}
@@ -272,42 +272,42 @@ Available Endpoints:
       </div>
 
       {/* System Prompt Copy Card */}
-      <div className="bg-slate-900 text-white p-6 rounded-2xl shadow-md space-y-4">
-        <div className="flex items-center justify-between">
+      <div className="bg-slate-900 text-white p-5 rounded-lg border border-slate-800 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 className="text-xl font-bold">Ready-to-Use Grokbot / AI Agent Prompt</h2>
-            <p className="text-xs text-slate-300">
-              Automatically customized with your children&apos;s slugs (
-              <code className="text-emerald-300">{childSlugsList}</code>) and the{' '}
-              <code className="text-emerald-300">/api/allowance/summary</code> endpoint!
+            <h2 className="text-base font-semibold">Ready-to-Use AI Agent Prompt</h2>
+            <p className="text-xs text-slate-300 mt-0.5">
+              Pre-configured with your children&apos;s slugs (
+              <code className="text-slate-100">{childSlugsList}</code>) and the{' '}
+              <code className="text-slate-100">/api/allowance/summary</code> endpoint.
             </p>
           </div>
           <button
             onClick={() => copyText('prompt', grokPrompt)}
-            className="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs transition-colors"
+            className="bg-white hover:bg-gray-100 text-slate-900 font-medium px-3.5 py-1.5 rounded-md text-xs transition-colors self-start sm:self-auto"
           >
-            {copied === 'prompt' ? '✓ Copied!' : 'Copy Bot Instructions'}
+            {copied === 'prompt' ? 'Copied' : 'Copy Bot Instructions'}
           </button>
         </div>
-        <pre className="bg-slate-950/90 border border-white/10 rounded-xl p-4 text-xs text-slate-200 overflow-x-auto whitespace-pre-wrap">
+        <pre className="bg-slate-950/90 border border-white/10 rounded-md p-4 text-xs text-slate-200 overflow-x-auto whitespace-pre-wrap">
           {grokPrompt}
         </pre>
       </div>
 
       {/* Endpoint Reference Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 space-y-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="bg-white p-5 rounded-lg border border-gray-200 space-y-3">
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-xs">
+            <span className="px-2 py-0.5 rounded bg-gray-100 text-gray-800 border border-gray-200 font-mono font-semibold text-[11px]">
               POST
             </span>
-            <code className="font-bold text-sm text-gray-900">/api/allowance/entries</code>
+            <code className="font-semibold text-sm text-gray-900">/api/allowance/entries</code>
           </div>
-          <p className="text-sm text-gray-600">
+          <p className="text-xs text-gray-600 leading-relaxed">
             Idempotently record a credit or debit transaction for a child and update their total
             balance in a single atomic Firestore transaction.
           </p>
-          <pre className="bg-gray-900 text-gray-100 rounded-xl p-3 text-xs overflow-x-auto">
+          <pre className="bg-slate-900 text-slate-100 rounded-md p-3 text-xs overflow-x-auto">
 {`curl -X POST https://www.trackallowance.com/api/allowance/entries \\
   -H "Authorization: Bearer ${displayToken}" \\
   -H "Content-Type: application/json" \\
@@ -322,55 +322,52 @@ Available Endpoints:
           </pre>
         </div>
 
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 space-y-3">
+        <div className="bg-white p-5 rounded-lg border border-gray-200 space-y-3">
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded bg-blue-100 text-blue-800 font-bold text-xs">
+            <span className="px-2 py-0.5 rounded bg-gray-100 text-gray-800 border border-gray-200 font-mono font-semibold text-[11px]">
               GET
             </span>
-            <code className="font-bold text-sm text-gray-900">/api/allowance/summary</code>
-            <span className="text-[11px] bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full font-bold">
-              NEW
-            </span>
+            <code className="font-semibold text-sm text-gray-900">/api/allowance/summary</code>
           </div>
-          <p className="text-sm text-gray-600">
+          <p className="text-xs text-gray-600 leading-relaxed">
             Fetch each child&apos;s Total Balance, Available Checking (Spendable Balance), Saved in
             Sub-Accounts, Weekly Allowance, and active Sub-Account Jars/Goals.
           </p>
-          <pre className="bg-gray-900 text-gray-100 rounded-xl p-3 text-xs overflow-x-auto">
+          <pre className="bg-slate-900 text-slate-100 rounded-md p-3 text-xs overflow-x-auto">
 {`curl "https://www.trackallowance.com/api/allowance/summary?child=${exampleSlug}" \\
   -H "Authorization: Bearer ${displayToken}"`}
           </pre>
         </div>
 
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 space-y-3">
+        <div className="bg-white p-5 rounded-lg border border-gray-200 space-y-3">
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded bg-blue-100 text-blue-800 font-bold text-xs">
+            <span className="px-2 py-0.5 rounded bg-gray-100 text-gray-800 border border-gray-200 font-mono font-semibold text-[11px]">
               GET
             </span>
-            <code className="font-bold text-sm text-gray-900">/api/allowance/history</code>
+            <code className="font-semibold text-sm text-gray-900">/api/allowance/history</code>
           </div>
-          <p className="text-sm text-gray-600">
+          <p className="text-xs text-gray-600 leading-relaxed">
             Read-only date-range ledger history with cursor pagination and optional{' '}
             <code className="text-xs bg-gray-100 px-1 rounded">type=debit|credit|all</code> filter.
           </p>
-          <pre className="bg-gray-900 text-gray-100 rounded-xl p-3 text-xs overflow-x-auto">
+          <pre className="bg-slate-900 text-slate-100 rounded-md p-3 text-xs overflow-x-auto">
 {`curl "https://www.trackallowance.com/api/allowance/history?child=${exampleSlug}&start=2026-10-01&end=2026-11-08" \\
   -H "Authorization: Bearer ${displayToken}"`}
           </pre>
         </div>
 
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 space-y-3">
+        <div className="bg-white p-5 rounded-lg border border-gray-200 space-y-3">
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded bg-blue-100 text-blue-800 font-bold text-xs">
+            <span className="px-2 py-0.5 rounded bg-gray-100 text-gray-800 border border-gray-200 font-mono font-semibold text-[11px]">
               GET
             </span>
-            <code className="font-bold text-sm text-gray-900">/api/allowance/health</code>
+            <code className="font-semibold text-sm text-gray-900">/api/allowance/health</code>
           </div>
-          <p className="text-sm text-gray-600">
+          <p className="text-xs text-gray-600 leading-relaxed">
             Verify Bearer token authentication, Firebase project binding, and allowed children
             scope without reading ledger rows.
           </p>
-          <pre className="bg-gray-900 text-gray-100 rounded-xl p-3 text-xs overflow-x-auto">
+          <pre className="bg-slate-900 text-slate-100 rounded-md p-3 text-xs overflow-x-auto">
 {`curl https://www.trackallowance.com/api/allowance/health \\
   -H "Authorization: Bearer ${displayToken}"`}
           </pre>

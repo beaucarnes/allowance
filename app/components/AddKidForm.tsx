@@ -92,77 +92,86 @@ export default function AddKidForm({ userId, userEmail, onClose, onSuccess }: Ad
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
-      <div className="bg-white rounded-lg p-6 max-w-md w-full">
-        <div className="flex justify-between items-center mb-4">
-          <h2 className="text-xl font-bold">Add New Kid</h2>
+    <div className="fixed inset-0 z-50 bg-slate-900/40 flex items-center justify-center p-4">
+      <div className="bg-white rounded-lg border border-gray-200 p-6 max-w-md w-full space-y-5">
+        <div className="flex justify-between items-center">
+          <div>
+            <h2 className="text-base font-semibold text-gray-900">Add Child Account</h2>
+            <p className="text-xs text-gray-500 mt-0.5">
+              Create a ledger and read-only dashboard link.
+            </p>
+          </div>
           <button
+            type="button"
             onClick={onClose}
-            className="text-gray-500 hover:text-gray-700"
+            className="text-xs text-gray-400 hover:text-gray-700 px-2 py-1 rounded-md"
+            aria-label="Close"
           >
-            ✕
+            Close
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Kid's Name
+            <label className="block text-xs font-medium text-gray-600 mb-1">
+              Child&apos;s Name
             </label>
             <input
               type="text"
               value={name}
               onChange={(e) => handleNameChange(e.target.value)}
-              className="w-full border rounded-md p-2"
-              placeholder="Enter kid's name"
+              className="w-full border border-gray-300 rounded-md px-3 py-1.5 text-sm bg-white text-gray-900 focus:outline-none focus:ring-1 focus:ring-slate-900 focus:border-slate-900"
+              placeholder="e.g. Judah"
               required
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-xs font-medium text-gray-600 mb-1">
               Dashboard URL
             </label>
-            <div className="flex items-center space-x-2">
-              <span className="text-gray-500">/</span>
+            <div className="flex items-center">
+              <span className="px-2.5 py-1.5 text-sm text-gray-500 bg-gray-50 border border-r-0 border-gray-300 rounded-l-md">
+                /
+              </span>
               <input
                 type="text"
                 value={slug}
                 onChange={(e) => handleSlugChange(e.target.value)}
-                className={`flex-1 border rounded-md p-2 ${
-                  isAvailable === false ? 'border-red-500' : ''
+                className={`flex-1 border rounded-r-md px-3 py-1.5 text-sm bg-white text-gray-900 font-mono focus:outline-none focus:ring-1 focus:ring-slate-900 focus:border-slate-900 ${
+                  isAvailable === false ? 'border-red-500' : 'border-gray-300'
                 }`}
                 placeholder="unique-url"
                 required
               />
             </div>
             {isChecking ? (
-              <p className="text-sm text-gray-500 mt-1">Checking availability...</p>
+              <p className="text-xs text-gray-500 mt-1">Checking availability...</p>
             ) : slug && isAvailable === false ? (
-              <p className="text-sm text-red-500 mt-1">This URL is already taken</p>
+              <p className="text-xs text-red-600 mt-1">This URL is already taken.</p>
             ) : slug && isAvailable ? (
-              <p className="text-sm text-green-500 mt-1">This URL is available</p>
+              <p className="text-xs text-emerald-700 mt-1">This URL is available.</p>
             ) : null}
           </div>
 
-          <div className="flex justify-end space-x-3 mt-6">
+          <div className="flex justify-end gap-2 pt-2 border-t border-gray-100">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-gray-600 hover:text-gray-800"
+              className="bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 font-medium py-2 px-3.5 rounded-md text-xs transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={!isAvailable || isSubmitting}
-              className="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-6 rounded disabled:opacity-50"
+              className="bg-slate-900 hover:bg-slate-800 text-white font-medium py-2 px-4 rounded-md text-xs transition-colors disabled:opacity-50"
             >
-              {isSubmitting ? 'Adding...' : 'Add Kid'}
+              {isSubmitting ? 'Adding...' : 'Add Child'}
             </button>
           </div>
         </form>
       </div>
     </div>
   )
-}  
+}
